@@ -1,30 +1,35 @@
-const express=require('express');
-const axios=require('axios');
-const path=require('path');
+const express = require('express');
+const axios = require('axios');
+const path = require('path');
 
-const app=express();
+const app = express();
 
-app.set('view engine','ejs');
-app.set('views',path.join(__dirname,"../views"));
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "../views"));
 
 app.use(express.urlencoded({extended:true}));
 app.use(express.static(path.join(__dirname,"../public")));
 
-app.get('/',(req,res)=>{
-    res.render('index',{weather:null});
-});
-app.post('/weather',async(req,res)=>{
-    try{
-        const city=req.body.city;
-        const apikey="de4f385ce537141acbef510ee6419bf3";
-        const url=`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apikey}&units=metric`;
-        
-        const result=await axios.get(url);
-        res.render('index',{weather:result.data});
-    }
-    catch(error){
-        res.render('index',{weather:null, error:error});
-    }
+app.get('/', (request, response) => {
+    response.render(
+        "index",{weather:null}
+    );
 });
 
-module.exports=app;
+app.post('/weather',async(request,response) => {
+    try{
+        const city = request.body.city;
+
+        const apikey = "de4f385ce537141acbef510ee6419bf3";
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apikey}&units=metric`;
+
+        const result = await axios.get(url);
+        response.render("index", {weather:result.data})
+
+        
+    }catch(error){
+        response.render("index",{weather:null, error:error});
+    }
+})
+
+module.exports = app;
